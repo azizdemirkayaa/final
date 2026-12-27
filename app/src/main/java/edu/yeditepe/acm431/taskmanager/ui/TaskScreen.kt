@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import edu.yeditepe.acm431.taskmanager.data.Task
 import edu.yeditepe.acm431.taskmanager.ui.theme.TaskManagerTheme
 import edu.yeditepe.acm431.taskmanager.viewmodel.TaskUiState
@@ -86,6 +87,7 @@ fun TaskScreenContent(
                     onClick = {
                         // TODO Q2-1: Trim and validate taskTitle.
                         // If it is not blank, call onAddTask(...) and clear the field.
+
                     }
                 ) {
                     Text("Add")
@@ -97,10 +99,12 @@ fun TaskScreenContent(
             when {
                 uiState.isLoading -> {
                     // TODO Q5-1: Display a CircularProgressIndicator.
+                    CircularProgressIndicator()
                 }
 
                 uiState.tasks.isEmpty() -> {
                     // TODO Q5-2: Display a helpful message that there are no tasks.
+                    Text("No tasks available.")
                 }
 
                 else -> {
@@ -108,6 +112,16 @@ fun TaskScreenContent(
                     // Reuse TaskItem for every row.
                     // TODO Q2-2: Pass a callback that calls
                     // onTaskCompletionChange(task.id, newCompletionValue).
+                    LazyColumn {
+                        items(uiState.tasks) { task ->
+                            TaskItem(
+                                task = task, onTaskCompletionChange =
+                                    { newCompletionValue -> onTaskCompletionChange(task.id, newCompletionValue)}
+                            )
+
+                        }
+                    }
+
                 }
             }
         }
